@@ -72,9 +72,9 @@ class $modify(GJBaseGameLayer) {
 };
 
 class $modify(PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreate) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         bot::clear();
-        return PlayLayer::init(level, useReplay, dontCreate);
+        return PlayLayer::init(level, dontCreateObjects);
     }
 
     void resetLevel() {
