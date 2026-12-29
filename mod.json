@@ -1,0 +1,12 @@
+{
+  "geode": "6.2.0",
+  "gd": { "android": "2.2091" },
+  "id": "EvilGng.autobot",
+  "name": "Auto Gameplay Bot",
+  "version": "v1.0.0",
+  "developer": "EvilGng",
+  "description": "A bot that plays levels by trial and error",
+  "settings": {
+    "enabled": { "type": "bool", "name": "Bot enabled", "default": true }
+  }
+}
