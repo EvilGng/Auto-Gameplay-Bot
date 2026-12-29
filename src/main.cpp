@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 #include <random>
 
 using namespace geode::prelude;
@@ -33,7 +34,10 @@ namespace bot {
     bool input(int step) {
         while (step >= (int)cur.size()) {
             bool prev = !cur.empty() && cur.back();
-            std::bernoulli_distribution flip(prev ? 0.4 : 0.12);
+            auto p = PlayLayer::get()->m_player1;
+            bool flying = p->m_isShip || p->m_isDart || p->m_isSwing;
+            double chance = flying ? 0.25 : (prev ? 0.4 : 0.12);
+            std::bernoulli_distribution flip(chance);
             cur.push_back(flip(rng) ? !prev : prev);
         }
         return cur[step];
@@ -50,7 +54,7 @@ namespace bot {
         } else {
             stale++;
         }
-        int window = 8 + (stale / 15 % 40) * 8;
+        int window = 2 + (stale / 8 % 30) * 3;
         cur = best;
         cur.resize(std::max(0, (int)cur.size() - window));
     }
@@ -104,5 +108,28 @@ class $modify(PlayLayer) {
             Notification::create("Bot completed the level!")->show();
         }
         PlayLayer::levelComplete();
+    }
+};
+
+// ON/OFF button, only visible in the pause menu
+class $modify(BotPause, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
+        bool on = Mod::get()->getSettingValue<bool>("enabled");
+        auto sprite = ButtonSprite::create(on ? "Bot: ON" : "Bot: OFF");
+        sprite->setScale(0.6f);
+        auto button = CCMenuItemSpriteExtra::create(
+            sprite, this, menu_selector(BotPause::onToggleBot));
+        auto menu = CCMenu::create();
+        menu->addChild(button);
+        auto size = CCDirector::get()->getWinSize();
+        menu->setPosition({60.f, size.height - 30.f});
+        this->addChild(menu, 10);
+    }
+
+    void onToggleBot(CCObject* sender) {
+        bool on = Mod::get()->getSettingValue<bool>("enabled");
+        Mod::get()->setSettingValue<bool>("enabled", !on);
+        this->onRestart(sender);
     }
 };
